@@ -34,6 +34,13 @@ struct GetPid
 	pid_t pid;
 };
 
+struct TouchEvent
+{
+	int slot;
+	int x;
+	int y;
+};
+
 enum Operations
 {
 	OP_READ_MEM = 0x801,
@@ -43,6 +50,9 @@ enum Operations
 	OP_HIDE_FILE = 0x805,
 	OP_GET_PID = 0x806,
 	OP_HIDE_SELF = 0x807,
+	OP_TOUCH_DOWN = 0x808,
+	OP_TOUCH_MOVE = 0x809,
+	OP_TOUCH_UP = 0x80A,
 };
 
 #endif

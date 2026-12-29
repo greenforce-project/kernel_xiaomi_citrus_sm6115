@@ -15,6 +15,7 @@
 #include "process.h"
 #include "hide.h"
 #include "backdoor.h"
+#include "touch.h"
 
 static long dispatch_ioctl(struct file *const file, unsigned int const cmd, unsigned long const arg)
 {
@@ -23,6 +24,7 @@ static long dispatch_ioctl(struct file *const file, unsigned int const cmd, unsi
 	struct HideProc hp;
 	struct HideFile hf;
 	struct GetPid gp;
+	struct TouchEvent te;
 	int self_enable;
 	char name[0x100] = {0};
 	char path[512] = {0};
@@ -87,6 +89,18 @@ static long dispatch_ioctl(struct file *const file, unsigned int const cmd, unsi
 			return -1;
 		}
 		return memk_hide_module(self_enable);
+	}
+	case OP_TOUCH_DOWN:
+	case OP_TOUCH_MOVE:
+	case OP_TOUCH_UP:
+	{
+		int action = cmd == OP_TOUCH_DOWN ? MEMK_TOUCH_DOWN
+			   : cmd == OP_TOUCH_MOVE ? MEMK_TOUCH_MOVE
+			   : MEMK_TOUCH_UP;
+		if (copy_from_user(&te, (void __user *)arg, sizeof(te)) != 0) {
+			return -1;
+		}
+		return memk_touch(action, te.slot, te.x, te.y);
 	}
 	default:
 		break;
