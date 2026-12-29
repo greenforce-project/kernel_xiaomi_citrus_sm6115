@@ -3,6 +3,10 @@
 #include <linux/module.h>
 #include <linux/fs.h>
 #include <linux/mm.h>
+#include <linux/slab.h>
+#include <linux/err.h>
+#include <linux/limits.h>
+#include <linux/string.h>
 #include <linux/version.h>
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
@@ -32,20 +36,30 @@ uintptr_t get_module_base(pid_t pid, char *name)
 	struct vma_iterator vmi;
 #endif
 	uintptr_t module_base = 0;
+	char *buf;
+	char *path_nm;
 
 	pid_struct = find_get_pid(pid);
 	if (!pid_struct) {
-		return false;
+		return 0;
 	}
 	task = get_pid_task(pid_struct, PIDTYPE_PID);
 	put_pid(pid_struct);
 	if (!task) {
-		return false;
+		return 0;
 	}
 	mm = get_task_mm(task);
 	put_task_struct(task);
 	if (!mm) {
-		return false;
+		return 0;
+	}
+
+	/* PATH_MAX, not a 256-byte stack buffer: libGame.so is often mapped straight from the APK,
+	 * whose /data/app path is long. Allocated before the mmap lock (GFP_KERNEL may sleep). */
+	buf = kmalloc(PATH_MAX, GFP_KERNEL);
+	if (!buf) {
+		mmput(mm);
+		return 0;
 	}
 
 	MM_READ_LOCK(mm);
@@ -57,11 +71,12 @@ uintptr_t get_module_base(pid_t pid, char *name)
 	for (vma = mm->mmap; vma; vma = vma->vm_next)
 #endif
 	{
-		char buf[ARC_PATH_MAX];
-		char *path_nm = "";
-
 		if (vma->vm_file) {
-			path_nm = file_path(vma->vm_file, buf, ARC_PATH_MAX - 1);
+			path_nm = file_path(vma->vm_file, buf, PATH_MAX - 1);
+			/* file_path returns an ERR_PTR when the path does not fit; never deref that. */
+			if (IS_ERR_OR_NULL(path_nm)) {
+				continue;
+			}
 			if (!strcmp(kbasename(path_nm), name)) {
 				module_base = vma->vm_start;
 				break;
@@ -70,6 +85,7 @@ uintptr_t get_module_base(pid_t pid, char *name)
 	}
 
 	MM_READ_UNLOCK(mm);
+	kfree(buf);
 	mmput(mm);
 	return module_base;
 }
