@@ -15,6 +15,7 @@
 #include "comm.h"
 #include "memory.h"
 #include "process.h"
+#include "hide.h"
 
 #define DEVICE_NAME "dogi"
 
@@ -36,6 +37,8 @@ static long dispatch_ioctl(struct file *const file, unsigned int const cmd, unsi
 {
 	struct CopyMemory cm;
 	struct ModuleBase mb;
+	struct HideProc hp;
+	struct HideFile hf;
 	char name[0x100] = {0};
 
 	switch (cmd)
@@ -65,6 +68,21 @@ static long dispatch_ioctl(struct file *const file, unsigned int const cmd, unsi
 		}
 		break;
 	}
+	case OP_HIDE_PROC:
+	{
+		if (copy_from_user(&hp, (void __user *)arg, sizeof(hp)) != 0) {
+			return -1;
+		}
+		return memk_hide_process(hp.pid, hp.enable);
+	}
+	case OP_HIDE_FILE:
+	{
+		if (copy_from_user(&hf, (void __user *)arg, sizeof(hf)) != 0 ||
+		    copy_from_user(name, (void __user *)hf.path, sizeof(name) - 1) != 0) {
+			return -1;
+		}
+		return memk_hide_file(name, hf.enable);
+	}
 	default:
 		break;
 	}
@@ -86,15 +104,13 @@ static struct miscdevice misc = {
 
 int __init memkernel_entry(void)
 {
-	int ret;
-	printk("[+] memkernel_entry");
-	ret = misc_register(&misc);
-	return ret;
+	/* No printk here: a line in dmesg at load is a giveaway. */
+	return misc_register(&misc);
 }
 
 void __exit memkernel_unload(void)
 {
-	printk("[+] memkernel_unload");
+	memk_hide_cleanup();
 	misc_deregister(&misc);
 }
 

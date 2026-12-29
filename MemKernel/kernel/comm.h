@@ -16,11 +16,25 @@ struct ModuleBase
 	uintptr_t base;
 };
 
+struct HideProc
+{
+	pid_t pid;
+	int enable;
+};
+
+struct HideFile
+{
+	char *path;
+	int enable;
+};
+
 enum Operations
 {
 	OP_READ_MEM = 0x801,
 	OP_WRITE_MEM = 0x802,
 	OP_MODULE_BASE = 0x803,
+	OP_HIDE_PROC = 0x804,
+	OP_HIDE_FILE = 0x805,
 };
 
 #endif
