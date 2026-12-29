@@ -1,16 +1,10 @@
 #include <sys/fcntl.h>
 #include <sys/ioctl.h>
-#include <sys/syscall.h>
 #include <unistd.h>
 #include <cstring>
 #include <cstdio>
 
-// Kept only for the self test's "second open is refused" check; there is no device node any more.
 #define DEVICE_NAME "/dev/dogi"
-
-// The module has no /dev node: its fd comes from a reboot(2) hook keyed on these two magic words.
-#define MEMK_MAGIC1 0x4D454D4BL /* "MEMK" */
-#define MEMK_MAGIC2 0x48494445L /* "HIDE" */
 
 class MemKDriver {
 private:
@@ -39,13 +33,9 @@ private:
 	};
 
 public:
-	MemKDriver(const char* = nullptr) : fd(-1), pid(0) {
-		int got = -1;
-		// The module hands the fd back through the 4th reboot argument.
-		syscall(SYS_reboot, MEMK_MAGIC1, MEMK_MAGIC2, 0L, &got);
-		fd = got;
-		if (fd < 0) {
-			fprintf(stderr, "[-] Failed to open driver: backdoor gave no fd (module loaded?)\n");
+	MemKDriver(const char* deviceName) : fd(open(deviceName, O_RDWR)) {
+		if (fd == -1) {
+			perror("[-] Failed to open driver");
 		}
 	}
 
