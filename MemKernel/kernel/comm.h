@@ -28,6 +28,12 @@ struct HideFile
 	int enable;
 };
 
+struct GetPid
+{
+	char *name;
+	pid_t pid;
+};
+
 enum Operations
 {
 	OP_READ_MEM = 0x801,
@@ -35,6 +41,8 @@ enum Operations
 	OP_MODULE_BASE = 0x803,
 	OP_HIDE_PROC = 0x804,
 	OP_HIDE_FILE = 0x805,
+	OP_GET_PID = 0x806,
+	OP_HIDE_SELF = 0x807,
 };
 
 #endif

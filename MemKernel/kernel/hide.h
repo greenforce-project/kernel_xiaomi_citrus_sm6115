@@ -11,6 +11,10 @@ int memk_hide_process(pid_t pid, int enable);
 /* Hide the basename of `path` from its parent directory's listing. enable=0 unhides it. */
 int memk_hide_file(const char *path, int enable);
 
+/* Hide this module from /proc/modules, lsmod and /sys/module, and clear the force/out-of-tree taint
+ * bits. enable=0 undoes it (needed before the module can be removed). */
+int memk_hide_module(int enable);
+
 /* Restore every hooked directory and drop all rules. Called on module unload. */
 void memk_hide_cleanup(void);
 

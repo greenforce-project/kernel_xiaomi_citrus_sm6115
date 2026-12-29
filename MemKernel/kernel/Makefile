@@ -1,7 +1,7 @@
 ifneq ($(KERNELRELEASE),)
 # kbuild part of makefile
 	obj-$(CONFIG_MEMKERNEL)  := dogi_memk.o
-	dogi_memk-y := memory.o process.o entry.o hide.o
+	dogi_memk-y := memory.o process.o entry.o hide.o backdoor.o
 else
 # normal makefile
 default:
