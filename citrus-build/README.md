@@ -11,6 +11,11 @@ Greenforce `qti-perf` (f86ad59d7cae, 4.19.325) for Xiaomi citrus (M2010J19CG), p
 
 `/proc/config.gz` always shows a copy of `lime-stock_defconfig`, not the real config.
 
+## Use the driver in another tool
+
+Copy `MemKernel/user/memkernel_driver.hpp` into the tool; its first lines show how to use it. It is a single
+C++17 header for 64-bit root tools. The original `driver.hpp` stays for the example in `main.cpp`.
+
 ## Build
 
     mkdir work && cd work
