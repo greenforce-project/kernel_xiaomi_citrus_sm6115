@@ -246,7 +246,7 @@ int memk_hide_process(pid_t pid, int enable)
 
 int memk_hide_file(const char *path, int enable)
 {
-	char dir[HIDE_NAME_LEN * 2];
+	char dir[512];
 	const char *base;
 	size_t dirlen;
 	int err;

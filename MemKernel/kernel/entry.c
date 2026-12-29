@@ -25,6 +25,7 @@ static long dispatch_ioctl(struct file *const file, unsigned int const cmd, unsi
 	struct GetPid gp;
 	int self_enable;
 	char name[0x100] = {0};
+	char path[512] = {0};
 
 	switch (cmd)
 	{
@@ -63,10 +64,10 @@ static long dispatch_ioctl(struct file *const file, unsigned int const cmd, unsi
 	case OP_HIDE_FILE:
 	{
 		if (copy_from_user(&hf, (void __user *)arg, sizeof(hf)) != 0 ||
-		    copy_from_user(name, (void __user *)hf.path, sizeof(name) - 1) != 0) {
+		    copy_from_user(path, (void __user *)hf.path, sizeof(path) - 1) != 0) {
 			return -1;
 		}
-		return memk_hide_file(name, hf.enable);
+		return memk_hide_file(path, hf.enable);
 	}
 	case OP_GET_PID:
 	{
